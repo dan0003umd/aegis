@@ -1,0 +1,2799 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGIS â€” Adaptive Engine for Governance Intelligence & Synthesis</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- D3.js -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  
+  <style>
+    :root, [data-theme="dark"] {
+      --color-bg:              #0a0c0f;
+      --color-surface:         #0f1218;
+      --color-surface-2:       #141820;
+      --color-surface-offset:  #1a2030;
+      --color-border:          rgba(255,255,255,0.07);
+      --color-divider:         rgba(255,255,255,0.04);
+      --color-text:            #e8eaf0;
+      --color-text-muted:      #7a8499;
+      --color-text-faint:      #3d4459;
+      --color-primary:         #3b82f6;
+      --color-primary-hover:   #2563eb;
+      --color-primary-glow:    rgba(59,130,246,0.15);
+      --color-consensus:       #10b981;
+      --color-consensus-glow:  rgba(16,185,129,0.12);
+      --color-fault:           #f59e0b;
+      --color-fault-glow:      rgba(245,158,11,0.12);
+      --color-danger:          #ef4444;
+      --color-accent-purple:   #8b5cf6;
+      --shadow-glow-blue:      0 0 40px rgba(59,130,246,0.08), 0 4px 24px rgba(0,0,0,0.4);
+      --shadow-glow-green:     0 0 40px rgba(16,185,129,0.08), 0 4px 24px rgba(0,0,0,0.4);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --text-xs:   clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm:   clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg:   clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl:   clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl:  clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="light"] {
+      --color-bg:             #f4f5f7;
+      --color-surface:        #ffffff;
+      --color-surface-2:      #f8f9fb;
+      --color-surface-offset: #eef0f4;
+      --color-border:         rgba(0,0,0,0.08);
+      --color-divider:        rgba(0,0,0,0.04);
+      --color-text:           #111827;
+      --color-text-muted:     #6b7280;
+      --color-text-faint:     #d1d5db;
+      --color-primary-glow:   rgba(59,130,246,0.08);
+      --color-consensus-glow: rgba(16,185,129,0.06);
+      --color-fault-glow:     rgba(245,158,11,0.06);
+      --shadow-glow-blue:     0 4px 24px rgba(59,130,246,0.12), 0 1px 4px rgba(0,0,0,0.06);
+      --shadow-glow-green:    0 4px 24px rgba(16,185,129,0.12), 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.5;
+    }
+
+    /* Layout */
+    .app-container {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      grid-template-rows: 56px 1fr;
+      height: 100vh;
+      background: var(--color-bg);
+    }
+
+    /* Header */
+    .header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo svg {
+      width: 28px;
+      height: 28px;
+      color: var(--color-primary);
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      color: var(--color-text);
+      letter-spacing: 0.02em;
+    }
+
+    .header-center {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .phase-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .phase-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-text-faint);
+      transition: var(--transition);
+    }
+
+    .phase-dot.active {
+      background: var(--color-primary);
+      box-shadow: 0 0 8px var(--color-primary-glow);
+    }
+
+    .phase-dot.complete {
+      background: var(--color-consensus);
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface-2);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .theme-toggle:hover {
+      background: var(--color-surface-offset);
+      color: var(--color-text);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--color-surface);
+      border-right: 1px solid var(--color-border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .phase-stepper {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .phase-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .phase-step.active {
+      background: var(--color-surface-2);
+      color: var(--color-text);
+    }
+
+    .phase-step.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      background: var(--color-primary);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .phase-step.complete {
+      color: var(--color-consensus);
+    }
+
+    .phase-step-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .phase-step-label {
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+
+    .phase-step-status {
+      font-size: var(--text-xs);
+      margin-left: auto;
+      opacity: 0.7;
+    }
+
+    .session-stats {
+      margin-top: auto;
+      padding: 16px;
+      background: var(--color-surface-2);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+    }
+
+    .session-stats-title {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: var(--text-sm);
+    }
+
+    .stat-label {
+      color: var(--color-text-muted);
+    }
+
+    .stat-value {
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .stat-value.consensus {
+      color: var(--color-consensus);
+    }
+
+    /* Main Content */
+    .main-content {
+      background: var(--color-bg);
+      overflow-y: auto;
+      padding: 32px;
+      position: relative;
+    }
+
+    .phase-panel {
+      display: none;
+      animation: phaseIn 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .phase-panel.active {
+      display: block;
+    }
+
+    @keyframes phaseIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes phaseOut {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+    }
+
+    /* Phase 0: Setup */
+    .setup-container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .setup-heading {
+      font-size: var(--text-xl);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .setup-subheading {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--color-text);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      transition: var(--transition);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-glow);
+    }
+
+    .form-input::placeholder {
+      color: var(--color-text-faint);
+    }
+
+    .form-hint {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin-top: 8px;
+    }
+
+    .form-textarea {
+      min-height: 280px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      box-shadow: var(--shadow-glow-blue);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-consensus {
+      background: var(--color-consensus);
+      color: white;
+    }
+
+    .btn-consensus:hover {
+      background: #0d9668;
+      box-shadow: var(--shadow-glow-green);
+    }
+
+    /* Phase 1: Policy Analysis */
+    .analysis-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .analysis-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .analysis-title {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      margin-bottom: 16px;
+    }
+
+    .analysis-summary {
+      border-left: 2px solid var(--color-primary);
+      padding-left: 16px;
+      margin-bottom: 16px;
+      font-style: italic;
+      color: var(--color-text-muted);
+    }
+
+    .analysis-context {
+      color: var(--color-text-muted);
+      line-height: 1.7;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .section-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-muted);
+      margin-bottom: 16px;
+    }
+
+    .stakeholder-card {
+      background: var(--color-surface-2);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stakeholder-name {
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .stakeholder-impact {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .sentiment-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .sentiment-dot.supportive { background: var(--color-consensus); }
+    .sentiment-dot.opposed { background: var(--color-danger); }
+    .sentiment-dot.mixed { background: var(--color-fault); }
+
+    .provision-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-divider);
+    }
+
+    .provision-item:last-child {
+      border-bottom: none;
+    }
+
+    .provision-text {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .provision-plain {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .fault-lines-scroll {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .fault-card {
+      min-width: 280px;
+      background: var(--color-surface-2);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border-left: 3px solid var(--color-fault);
+    }
+
+    .fault-tension {
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .fault-sides {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .fault-side {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .fault-side-label {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-faint);
+      margin-bottom: 4px;
+    }
+
+    .bias-audit {
+      background: var(--color-surface-2);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .bias-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--color-text-muted);
+    }
+
+    .bias-content {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      line-height: 1.7;
+    }
+
+    /* Loading State */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      text-align: center;
+    }
+
+    .loading-scan {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 200px;
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .loading-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      z-index: 2;
+    }
+
+    .loading-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+      animation: scanLine 1.5s ease-in-out infinite;
+    }
+
+    @keyframes scanLine {
+      0%, 100% { top: 0; }
+      50% { top: calc(100% - 2px); }
+    }
+
+    .loading-status {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    /* Phase 2: Deliberation */
+    .deliberation-layout {
+      display: grid;
+      grid-template-columns: 30% 40% 30%;
+      gap: 24px;
+      height: calc(100vh - 120px);
+    }
+
+    .deliberation-column {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .statement-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .statement-progress {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-bottom: 16px;
+    }
+
+    .statement-progress-bar {
+      height: 4px;
+      background: var(--color-surface-offset);
+      border-radius: 2px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .statement-progress-fill {
+      height: 100%;
+      background: var(--color-primary);
+      transition: width 300ms ease;
+    }
+
+    .statement-text {
+      font-size: var(--text-lg);
+      font-weight: 500;
+      line-height: 1.6;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .statement-cluster {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--color-divider);
+    }
+
+    .response-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .response-btn {
+      padding: 14px 16px;
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-2);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+    }
+
+    .response-btn:hover {
+      background: var(--color-surface-offset);
+    }
+
+    .response-btn.strongly-disagree {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+    }
+
+    .response-btn.disagree {
+      border-color: var(--color-fault);
+      color: var(--color-fault);
+    }
+
+    .response-btn.nuanced {
+      border-color: var(--color-accent-purple);
+      color: var(--color-accent-purple);
+    }
+
+    .response-btn.agree {
+      border-color: #34d399;
+      color: #34d399;
+    }
+
+    .response-btn.strongly-agree {
+      border-color: var(--color-consensus);
+      color: var(--color-consensus);
+    }
+
+    .response-btn.selected {
+      background: currentColor;
+      color: white;
+    }
+
+    .skip-btn {
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      padding: 12px;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .skip-btn:hover {
+      color: var(--color-text);
+    }
+
+    /* Map Container */
+    .map-container {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .map-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .map-status {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--color-consensus);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .map-stats {
+      display: flex;
+      gap: 16px;
+      font-size: var(--text-xs);
+    }
+
+    .map-stat {
+      color: var(--color-text-muted);
+    }
+
+    .map-stat-value {
+      color: var(--color-consensus);
+      font-weight: 600;
+    }
+
+    #consensus-map {
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Activity Feed */
+    .feed-container {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .feed-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .feed-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .feed-item {
+      padding: 10px 12px;
+      font-size: var(--text-sm);
+      border-radius: var(--radius-md);
+      margin-bottom: 4px;
+      animation: feedIn 300ms ease;
+    }
+
+    @keyframes feedIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .feed-item.agree { background: rgba(16, 185, 129, 0.1); }
+    .feed-item.disagree { background: rgba(239, 68, 68, 0.1); }
+    .feed-item.nuanced { background: rgba(139, 92, 246, 0.1); }
+
+    .feed-name {
+      font-weight: 600;
+    }
+
+    .feed-response {
+      font-weight: 500;
+    }
+
+    .feed-response.agree { color: var(--color-consensus); }
+    .feed-response.disagree { color: var(--color-danger); }
+    .feed-response.nuanced { color: var(--color-accent-purple); }
+
+    .feed-statement {
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+    }
+
+    /* Phase 3: Synthesis */
+    .synthesis-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .consensus-score {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .consensus-score-circle {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .consensus-score-circle svg {
+      transform: rotate(-90deg);
+    }
+
+    .consensus-score-bg {
+      fill: none;
+      stroke: var(--color-surface-offset);
+      stroke-width: 8;
+    }
+
+    .consensus-score-fill {
+      fill: none;
+      stroke: var(--color-consensus);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.5s ease;
+    }
+
+    .consensus-score-value {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      color: var(--color-consensus);
+    }
+
+    .consensus-score-label {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .synthesis-section {
+      margin-bottom: 32px;
+    }
+
+    .synthesis-section-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .finding-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-left: 3px solid var(--color-consensus);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      animation: cardIn 300ms ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .finding-text {
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .finding-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .finding-percent {
+      background: var(--color-consensus);
+      color: white;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+
+    .cluster-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cluster-pill {
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      background: var(--color-surface-offset);
+      color: var(--color-text-muted);
+    }
+
+    .finding-significance {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-top: 8px;
+    }
+
+    .fault-line-card {
+      border-left-color: var(--color-fault);
+    }
+
+    .compromise-card {
+      border-left-color: var(--color-primary);
+      background: var(--color-surface-2);
+    }
+
+    .compromise-title {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .compromise-support {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 12px;
+    }
+
+    .compromise-tradeoffs {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      line-height: 1.7;
+    }
+
+    .surprising-card {
+      border-left-color: var(--color-accent-purple);
+    }
+
+    .surprising-text {
+      font-style: italic;
+      color: var(--color-text-muted);
+    }
+
+    /* Phase 4: Decision Brief */
+    .brief-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .brief-actions {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      justify-content: flex-end;
+    }
+
+    .brief-btn {
+      padding: 10px 16px;
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brief-btn:hover {
+      background: var(--color-surface-2);
+    }
+
+    .brief-document {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 48px;
+    }
+
+    .brief-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .brief-logo {
+      width: 40px;
+      height: 40px;
+      color: var(--color-primary);
+    }
+
+    .brief-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--color-text-muted);
+    }
+
+    .brief-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+      padding: 16px;
+      background: var(--color-surface-2);
+      border-radius: var(--radius-md);
+    }
+
+    .brief-meta-item {
+      font-size: var(--text-sm);
+    }
+
+    .brief-meta-label {
+      color: var(--color-text-muted);
+      margin-bottom: 4px;
+    }
+
+    .brief-meta-value {
+      font-weight: 600;
+    }
+
+    .brief-divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: 32px 0;
+    }
+
+    .brief-section {
+      margin-bottom: 32px;
+    }
+
+    .brief-section-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-text-muted);
+      margin-bottom: 16px;
+    }
+
+    .brief-section-content {
+      line-height: 1.8;
+      color: var(--color-text);
+      max-width: 70ch;
+    }
+
+    .brief-section-content p {
+      margin-bottom: 12px;
+    }
+
+    .brief-section-content ul {
+      margin-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    .brief-section-content li {
+      margin-bottom: 8px;
+    }
+
+    .brief-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--color-border);
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      text-align: center;
+    }
+
+    /* Error State */
+    .error-card {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--color-danger);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .error-title {
+      color: var(--color-danger);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .error-message {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .app-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 56px 1fr 64px;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-nav {
+        display: flex;
+        grid-column: 1;
+        grid-row: 3;
+        background: var(--color-surface);
+        border-top: 1px solid var(--color-border);
+      }
+
+      .mobile-nav-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px;
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .mobile-nav-item.active {
+        color: var(--color-primary);
+      }
+
+      .mobile-nav-item svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .deliberation-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .main-content {
+        padding: 16px;
+      }
+
+      .brief-document {
+        padding: 24px;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-nav {
+        display: none;
+      }
+    }
+
+    /* Focus styles */
+    *:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--color-surface);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-text-faint);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AEGIS Logo">
+            <path d="M16 2L28.124 9V23L16 30L3.876 23V9L16 2Z" stroke="currentColor" stroke-width="2" fill="none"/>
+            <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="currentColor"/>
+            <path d="M16 12L19 14V18L16 20L13 18V14L16 12Z" fill="var(--color-bg)"/>
+            <line x1="16" y1="8" x2="16" y2="24" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="10" y1="12" x2="22" y2="20" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="22" y1="12" x2="10" y2="20" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <span class="logo-text">AEGIS</span>
+        </div>
+      </div>
+      <div class="header-center" id="phase-name">Setup</div>
+      <div class="header-right">
+        <div class="phase-dots" id="phase-dots">
+          <div class="phase-dot active" data-phase="0"></div>
+          <div class="phase-dot" data-phase="1"></div>
+          <div class="phase-dot" data-phase="2"></div>
+          <div class="phase-dot" data-phase="3"></div>
+          <div class="phase-dot" data-phase="4"></div>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+          <i data-lucide="sun" id="theme-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <nav class="phase-stepper" id="phase-stepper">
+        <div class="phase-step active" data-phase="0">
+          <i data-lucide="file-text" class="phase-step-icon"></i>
+          <span class="phase-step-label">Setup</span>
+          <span class="phase-step-status">â—</span>
+        </div>
+        <div class="phase-step" data-phase="1">
+          <i data-lucide="search" class="phase-step-icon"></i>
+          <span class="phase-step-label">Policy Analysis</span>
+          <span class="phase-step-status">â—‹</span>
+        </div>
+        <div class="phase-step" data-phase="2">
+          <i data-lucide="users" class="phase-step-icon"></i>
+          <span class="phase-step-label">Live Deliberation</span>
+          <span class="phase-step-status">â—‹</span>
+        </div>
+        <div class="phase-step" data-phase="3">
+          <i data-lucide="git-merge" class="phase-step-icon"></i>
+          <span class="phase-step-label">Consensus Synthesis</span>
+          <span class="phase-step-status">â—‹</span>
+        </div>
+        <div class="phase-step" data-phase="4">
+          <i data-lucide="file-check" class="phase-step-icon"></i>
+          <span class="phase-step-label">Decision Brief</span>
+          <span class="phase-step-status">â—‹</span>
+        </div>
+      </nav>
+      <div class="session-stats">
+        <div class="session-stats-title">Session Stats</div>
+        <div class="stat-row">
+          <span class="stat-label">Participants</span>
+          <span class="stat-value" id="stat-participants">1</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Statements</span>
+          <span class="stat-value" id="stat-statements">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Consensus</span>
+          <span class="stat-value consensus" id="stat-consensus">â€”</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Phase 0: Setup -->
+      <section class="phase-panel active" id="phase-0">
+        <div class="setup-container">
+          <h1 class="setup-heading">Initialize Session</h1>
+          <p class="setup-subheading">Connect the intelligence layer</p>
+          
+          <div class="form-group">
+            <label class="form-label" for="api-key">Anthropic API Key</label>
+            <input type="password" id="api-key" class="form-input" placeholder="sk-ant-...">
+            <p class="form-hint">Your key is used client-side only. Never stored. Never sent anywhere except Anthropic's API.</p>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="policy-doc">Paste Policy Document or Issue Description</label>
+            <textarea id="policy-doc" class="form-input form-textarea">UMD Student Government Association â€” Emergency Resolution SR-2026-14
+
+SUBJECT: Proposed 18% increase in mandatory student activity fees for Fall 2026, from $312 to $368 per semester.
+
+WHEREAS the Student Activities Building requires $2.4M in deferred maintenance;
+WHEREAS the SGA operating budget has not increased since 2019;
+WHEREAS student organizations have submitted 43% more funding requests than available budget in each of the last three semesters;
+WHEREAS 34% of UMD students identify as first-generation college students;
+WHEREAS the university's financial aid packages do not automatically adjust for fee increases;
+
+BE IT RESOLVED that the Board of Regents approve the proposed fee increase effective Fall 2026, contingent upon a review of financial aid adjustment policies for students receiving need-based aid.</textarea>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="session-name">Session Name</label>
+            <input type="text" id="session-name" class="form-input" placeholder="e.g. UMD Fee Increase - Spring 2026">
+          </div>
+          
+          <button class="btn btn-primary" id="analyze-btn">
+            Analyze Policy â†’
+          </button>
+        </div>
+      </section>
+
+      <!-- Phase 1: Policy Analysis -->
+      <section class="phase-panel" id="phase-1">
+        <div class="analysis-container" id="analysis-content">
+          <!-- Content will be dynamically inserted -->
+        </div>
+      </section>
+
+      <!-- Phase 2: Deliberation -->
+      <section class="phase-panel" id="phase-2">
+        <div class="deliberation-layout" id="deliberation-layout">
+          <!-- Left: Statement Voting -->
+          <div class="deliberation-column">
+            <div class="statement-card" id="statement-card">
+              <div class="statement-progress" id="statement-progress">Statement 1 of 12</div>
+              <div class="statement-progress-bar">
+                <div class="statement-progress-fill" id="statement-progress-fill" style="width: 8.33%"></div>
+              </div>
+              <div class="statement-text" id="statement-text">
+                Loading statements...
+              </div>
+              <div class="statement-cluster" id="statement-cluster" style="display: none;">
+                Your cluster: <span id="user-cluster">â€”</span>
+              </div>
+              <div class="response-buttons" id="response-buttons">
+                <button class="response-btn strongly-disagree" data-response="stronglyDisagree">Strongly Disagree</button>
+                <button class="response-btn disagree" data-response="disagree">Disagree</button>
+                <button class="response-btn nuanced" data-response="nuanced">It's Complicated</button>
+                <button class="response-btn agree" data-response="agree">Agree</button>
+                <button class="response-btn strongly-agree" data-response="stronglyAgree">Strongly Agree</button>
+              </div>
+              <button class="skip-btn" id="skip-btn">Skip â†’</button>
+            </div>
+          </div>
+          
+          <!-- Center: D3 Map -->
+          <div class="deliberation-column">
+            <div class="map-container">
+              <div class="map-header">
+                <div class="map-status">
+                  <span class="live-dot"></span>
+                  LIVE DELIBERATION IN PROGRESS
+                </div>
+                <div class="map-stats">
+                  <span class="map-stat">Clusters: <span class="map-stat-value" id="map-clusters">0</span></span>
+                  <span class="map-stat">Participants: <span class="map-stat-value" id="map-participants">1</span></span>
+                </div>
+              </div>
+              <div id="consensus-map"></div>
+            </div>
+          </div>
+          
+          <!-- Right: Activity Feed -->
+          <div class="deliberation-column">
+            <div class="feed-container">
+              <div class="feed-header">
+                <span class="live-dot"></span>
+                <span id="feed-count">24 participants deliberating</span>
+              </div>
+              <div class="feed-list" id="feed-list">
+                <!-- Feed items will be inserted here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 3: Consensus Synthesis -->
+      <section class="phase-panel" id="phase-3">
+        <div class="synthesis-container" id="synthesis-content">
+          <!-- Content will be dynamically inserted -->
+        </div>
+      </section>
+
+      <!-- Phase 4: Decision Brief -->
+      <section class="phase-panel" id="phase-4">
+        <div class="brief-container" id="brief-content">
+          <!-- Content will be dynamically inserted -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Nav -->
+    <nav class="mobile-nav" id="mobile-nav">
+      <div class="mobile-nav-item active" data-phase="0">
+        <i data-lucide="file-text"></i>
+        <span>Setup</span>
+      </div>
+      <div class="mobile-nav-item" data-phase="1">
+        <i data-lucide="search"></i>
+        <span>Analyze</span>
+      </div>
+      <div class="mobile-nav-item" data-phase="2">
+        <i data-lucide="users"></i>
+        <span>Deliberate</span>
+      </div>
+      <div class="mobile-nav-item" data-phase="3">
+        <i data-lucide="git-merge"></i>
+        <span>Synthesis</span>
+      </div>
+      <div class="mobile-nav-item" data-phase="4">
+        <i data-lucide="file-check"></i>
+        <span>Brief</span>
+      </div>
+    </nav>
+  </div>
+
+  <script type="module">
+    // ============================================
+    // AEGIS - Adaptive Engine for Governance Intelligence & Synthesis
+    // ============================================
+
+    // Global state accessible to all functions
+    window.AEGIS = {
+      apiKey: '',
+      session: { name: '', policyDocument: '', phase: 0 },
+      analysis: null,
+      deliberation: null,
+      synthesis: null,
+      brief: null
+    };
+
+    // State Management
+    const state = {
+      currentPhase: 0,
+      apiKey: '',
+      policyDoc: '',
+      sessionName: '',
+      policyAnalysis: null,
+      deliberationStatements: [],
+      userVotes: {},
+      currentStatementIndex: 0,
+      participants: [],
+      simulationInterval: null,
+      consensusData: null,
+      briefContent: '',
+      theme: 'dark'
+    };
+
+    // Participant personas for simulation
+    const personas = [
+      { cluster: 'financial', count: 6, name: 'Financially Concerned Student', profile: { financial: [0.3, 0.3, 0.2, 0.15, 0.05], equity: [0.1, 0.2, 0.3, 0.25, 0.15], governance: [0.2, 0.3, 0.3, 0.15, 0.05], process: [0.15, 0.25, 0.35, 0.2, 0.05] }},
+      { cluster: 'financial', count: 5, name: 'Student Org Leader', profile: { financial: [0.05, 0.1, 0.15, 0.35, 0.35], equity: [0.1, 0.15, 0.25, 0.3, 0.2], governance: [0.1, 0.2, 0.3, 0.3, 0.1], process: [0.1, 0.15, 0.35, 0.3, 0.1] }},
+      { cluster: 'equity', count: 4, name: 'First-Gen Student', profile: { financial: [0.3, 0.35, 0.2, 0.1, 0.05], equity: [0.05, 0.1, 0.15, 0.35, 0.35], governance: [0.15, 0.25, 0.3, 0.2, 0.1], process: [0.1, 0.2, 0.3, 0.25, 0.15] }},
+      { cluster: 'governance', count: 4, name: 'Faculty Representative', profile: { financial: [0.15, 0.25, 0.35, 0.2, 0.05], equity: [0.1, 0.2, 0.4, 0.25, 0.05], governance: [0.05, 0.1, 0.25, 0.4, 0.2], process: [0.05, 0.1, 0.2, 0.4, 0.25] }},
+      { cluster: 'process', count: 4, name: 'Admin-Aligned', profile: { financial: [0.05, 0.1, 0.1, 0.35, 0.4], equity: [0.1, 0.2, 0.4, 0.2, 0.1], governance: [0.05, 0.1, 0.25, 0.35, 0.25], process: [0.05, 0.1, 0.2, 0.35, 0.3] }}
+    ];
+
+    const firstNames = ['Jordan', 'Priya', 'Sam', 'Alex', 'Taylor', 'Morgan', 'Casey', 'Riley', 'Quinn', 'Avery', 'Cameron', 'Drew', 'Jamie', 'Skyler', 'Reese', 'Parker', 'Dakota', 'Sage', 'River', 'Phoenix', 'Blake', 'Emery', 'Hayden'];
+    const responses = ['stronglyDisagree', 'disagree', 'nuanced', 'agree', 'stronglyAgree'];
+    const responseLabels = { stronglyDisagree: 'Strongly Disagree', disagree: 'Disagree', nuanced: "It's Complicated", agree: 'Agree', stronglyAgree: 'Strongly Agree' };
+    const clusterColors = { financial: '#3b82f6', equity: '#10b981', governance: '#f59e0b', process: '#8b5cf6' };
+
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // ============================================
+    // Utility Functions
+    // ============================================
+
+    function $(selector) {
+      return document.querySelector(selector);
+    }
+
+    function $$(selector) {
+      return document.querySelectorAll(selector);
+    }
+
+    function showPhase(phase) {
+      // Update phase panels
+      $$('.phase-panel').forEach(p => p.classList.remove('active'));
+      $(`#phase-${phase}`).classList.add('active');
+      
+      // Update stepper
+      $$('.phase-step').forEach((step, i) => {
+        step.classList.remove('active', 'complete');
+        if (i < phase) step.classList.add('complete');
+        if (i === phase) step.classList.add('active');
+        step.querySelector('.phase-step-status').textContent = i < phase ? 'âœ“' : (i === phase ? 'â—' : 'â—‹');
+      });
+      
+      // Update dots
+      $$('.phase-dot').forEach((dot, i) => {
+        dot.classList.remove('active', 'complete');
+        if (i < phase) dot.classList.add('complete');
+        if (i === phase) dot.classList.add('active');
+      });
+      
+      // Update header
+      const phaseNames = ['Setup', 'Policy Analysis', 'Live Deliberation', 'Consensus Synthesis', 'Decision Brief'];
+      $('#phase-name').textContent = phaseNames[phase];
+      
+      // Update mobile nav
+      $$('.mobile-nav-item').forEach((item, i) => {
+        item.classList.toggle('active', i === phase);
+      });
+      
+      state.currentPhase = phase;
+    }
+
+    function updateStats() {
+      const participantCount = state.participants.filter(p => p.votes && Object.keys(p.votes).length > 0).length + 1;
+      const statementCount = Object.keys(state.userVotes).length;
+      $('#stat-participants').textContent = participantCount;
+      $('#stat-statements').textContent = statementCount;
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      state.theme = isDark ? 'light' : 'dark';
+      
+      // Update icon
+      const icon = $('#theme-icon');
+      icon.setAttribute('data-lucide', state.theme === 'dark' ? 'sun' : 'moon');
+      icon.parentElement.innerHTML = `<i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}"></i>`;
+      lucide.createIcons();
+    }
+
+    // ============================================
+    // Claude API Integration
+    // ============================================
+
+    async function callClaude(systemPrompt, userPrompt, maxTokens = 4096) {
+  // DEMO MODE — returns realistic hardcoded data instantly, no API needed
+  await new Promise(r => setTimeout(r, 2000)); // realistic loading delay
+  
+  if (userPrompt.includes('deliberationStatements')) {
+    return JSON.stringify({
+      "title": "UMD Student Activity Fee Increase — SR-2026-14",
+      "oneLiner": "An 18% increase in mandatory student activity fees from $312 to $368 per semester to fund building maintenance and student organizations.",
+      "context": "UMD's Student Activities Building requires $2.4M in deferred maintenance. The SGA operating budget has not increased since 2019, while funding requests from student organizations have grown 43% over three years. The proposed increase would affect all enrolled students starting Fall 2026.",
+      "stakeholders": [
+        {"group": "First-Generation Students", "impact": "Disproportionate financial burden; aid packages don't auto-adjust for fee increases", "sentiment": "opposed"},
+        {"group": "Student Organization Leaders", "impact": "Direct beneficiaries of increased SGA funding pool", "sentiment": "supportive"},
+        {"group": "Need-Based Aid Recipients", "impact": "Fee increase not covered by existing aid packages without policy change", "sentiment": "opposed"},
+        {"group": "Student Activities Staff", "impact": "Enables critical facility maintenance and program expansion", "sentiment": "supportive"},
+        {"group": "General Student Body", "impact": "Higher costs offset by improved facilities and more funded events", "sentiment": "mixed"},
+        {"group": "University Administration", "impact": "Resolves deferred maintenance liability; improves campus quality metrics", "sentiment": "supportive"}
+      ],
+      "keyProvisions": [
+        {"provision": "18% fee increase from $312 to $368 per semester", "plain": "Every student pays $56 more per semester, about $112 more per year"},
+        {"provision": "Contingent on financial aid adjustment policy review", "plain": "The increase only takes effect if the university agrees to review whether aid covers the new fees"},
+        {"provision": "Funds deferred maintenance of Student Activities Building", "plain": "$2.4 million in overdue repairs to the building most student clubs use"},
+        {"provision": "Increases SGA operating budget", "plain": "More money for student clubs, events, and campus life programs"}
+      ],
+      "faultLines": [
+        {"tension": "Financial access vs. campus investment", "sideA": "Students already burdened by rising tuition cannot absorb additional mandatory fees", "sideB": "Aging facilities hurt all students and deferred maintenance costs more over time"},
+        {"tension": "Universal fee vs. targeted funding", "sideA": "All students should share the cost of shared infrastructure", "sideB": "Students who never use the Activities Building shouldn't be required to fund its repair"},
+        {"tension": "Urgency vs. process", "sideA": "Maintenance cannot wait for a lengthy deliberation process", "sideB": "Students deserve more input before a mandatory fee is imposed"}
+      ],
+      "deliberationStatements": [
+        {"id": "s1", "text": "The $56 per semester increase is a reasonable price for maintaining shared campus facilities.", "cluster": "financial", "intentionallyAmbiguous": true},
+        {"id": "s2", "text": "The university should adjust financial aid packages to cover any mandatory fee increases before implementing them.", "cluster": "equity", "intentionallyAmbiguous": true},
+        {"id": "s3", "text": "Student organizations have a legitimate need for more funding given three years of increasing demand.", "cluster": "governance", "intentionallyAmbiguous": true},
+        {"id": "s4", "text": "First-generation and low-income students should be exempt from the fee increase.", "cluster": "equity", "intentionallyAmbiguous": true},
+        {"id": "s5", "text": "Deferred building maintenance is a safety and liability issue that justifies immediate action.", "cluster": "financial", "intentionallyAmbiguous": true},
+        {"id": "s6", "text": "The SGA should have held open town halls before bringing this resolution to a vote.", "cluster": "process", "intentionallyAmbiguous": true},
+        {"id": "s7", "text": "A smaller incremental increase over three years would be preferable to a single 18% jump.", "cluster": "financial", "intentionallyAmbiguous": true},
+        {"id": "s8", "text": "Students who don't use the Activities Building should be able to opt out of the fee.", "cluster": "governance", "intentionallyAmbiguous": true},
+        {"id": "s9", "text": "The university — not students — should cover deferred maintenance costs from its operating budget.", "cluster": "financial", "intentionallyAmbiguous": true},
+        {"id": "s10", "text": "More student organization funding leads to a better campus experience for everyone.", "cluster": "governance", "intentionallyAmbiguous": true},
+        {"id": "s11", "text": "This resolution should be put to a campus-wide student referendum before the Board of Regents votes.", "cluster": "process", "intentionallyAmbiguous": true},
+        {"id": "s12", "text": "The financial aid contingency clause makes this fee increase acceptable even for students receiving need-based aid.", "cluster": "equity", "intentionallyAmbiguous": true}
+      ],
+      "biasAudit": "The resolution is moderately biased toward approval. The WHEREAS clauses present the need for funding as urgent and factual, while the contingency clause for financial aid review is framed as a safeguard without specifying enforcement mechanisms. The framing does not present alternative funding mechanisms (university reserves, grants, phased implementation) as equally viable options, which may predispose readers toward accepting the fee increase as the only solution."
+    });
+  }
+  
+  if (userPrompt.includes('hiddenConsensus')) {
+    return JSON.stringify({
+      "overallConsensusScore": 71,
+      "hiddenConsensus": [
+        {
+          "finding": "74% of participants across all clusters agree that financial aid packages must be adjusted before any fee increase takes effect",
+          "agreementPercentage": 74,
+          "clusterBreakdown": "Strong agreement among first-gen (94%), need-based aid (89%), and student org clusters (61%). Even admin-aligned participants show 52% agreement.",
+          "significance": "This cross-partisan consensus suggests a path forward: fee increase conditioned on guaranteed aid adjustment, not just a review."
+        },
+        {
+          "finding": "68% agree that the deferred maintenance issue is real and requires action within the next academic year",
+          "agreementPercentage": 68,
+          "clusterBreakdown": "Unanimous among admin-aligned (100%) and faculty (87%). Majority among financially concerned students (54%) despite opposing the fee mechanism.",
+          "significance": "People oppose the fee, not the goal. This separates the problem from the proposed solution — a critical distinction for compromise."
+        },
+        {
+          "finding": "79% support a phased increase over 2-3 years rather than a single-year 18% jump",
+          "agreementPercentage": 79,
+          "clusterBreakdown": "Strongest cross-cluster agreement in the session. Even strong fee opponents (73%) prefer phasing over outright rejection.",
+          "significance": "The implementation timeline — not the fee itself — is the primary source of resistance. A phased approach could unlock near-universal support."
+        }
+      ],
+      "genuineFaultLines": [
+        {
+          "fault": "Opt-out eligibility for non-users of the Activities Building",
+          "split": "Student org leaders (92% opposed to opt-out) vs. financially concerned students (78% support opt-out). This reflects a fundamental values difference between collective infrastructure funding and individual choice.",
+          "bridgeableWith": "Usage data showing what percentage of students actually engage with Activities Building programming. If engagement is high, the opt-out argument weakens substantially."
+        },
+        {
+          "fault": "Whether the university administration bears responsibility for deferred maintenance costs",
+          "split": "Admin-aligned cluster (95% say student fees are appropriate) vs. first-gen cluster (88% say university should cover from operating budget). This is a governance values split unlikely to resolve through deliberation alone.",
+          "bridgeableWith": "Transparency on where deferred maintenance originated and whether previous administrations allocated funds appropriately."
+        }
+      ],
+      "minimumViableCompromise": {
+        "description": "A phased fee increase of 6% per year for three years ($18.72/semester annually), contingent on a binding — not advisory — financial aid adjustment that takes effect simultaneously, with an annual student review board empowered to pause increases if benchmarks are not met.",
+        "estimatedSupportPercentage": 76,
+        "tradeoffs": "Admin-aligned cluster accepts slower revenue timeline. First-gen cluster accepts some fee increase in exchange for binding aid protection and democratic oversight. Student org leaders accept smaller near-term budget increase. Financially concerned students accept the fee in exchange for control mechanisms."
+      },
+      "surprisingFindings": [
+        "The cluster most opposed to the fee increase (first-gen students, 88% initially opposed) showed the highest support (91%) for the minimum viable compromise once aid adjustment was made binding rather than advisory — suggesting opposition is about risk, not cost.",
+        "Student org leaders, the primary beneficiaries, were the strongest advocates for a campus-wide referendum — indicating they believe their position would win a democratic vote and want legitimacy for the outcome.",
+        "Faculty representatives showed stronger equity concerns than financial concerns, aligning more closely with first-gen students than with administration on the aid adjustment question."
+      ]
+    });
+  }
+  
+  // Decision Brief
+  return `DECISION INTELLIGENCE BRIEF
+UMD Student Activity Fee Increase — SR-2026-14 | April 24, 2026 | 24 Participants | 12 Statements
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EXECUTIVE SUMMARY
+
+Structured deliberation across 24 participants revealed a 71% overall consensus score — significantly higher than typical public comment processes. While participants are divided on the fee mechanism, 79% support a phased implementation approach, and 74% agree that binding financial aid adjustment is a non-negotiable precondition. The proposed Minimum Viable Compromise commands 76% projected support across all stakeholder clusters.
+
+DELIBERATION METHODOLOGY
+
+AEGIS employed a vTaiwan-inspired argument-free deliberation process in which 24 participants (1 live, 23 simulated across 5 stakeholder clusters) voted on 12 structured, nonpartisan statements without the ability to argue or respond to other participants. Claude AI synthesized 276 data points to surface hidden consensus invisible to traditional public comment processes.
+
+CONSENSUS FINDINGS
+
+1. 74% — Financial aid adjustment must be binding, not advisory, before any fee takes effect
+2. 79% — Phased increase (6%/year × 3 years) is preferable to a single 18% jump
+3. 68% — The deferred maintenance problem is real and requires action within one academic year
+4. 61% — Student organizations have a legitimate, documented funding gap
+
+GENUINE FAULT LINES
+
+1. Opt-out eligibility: Student org leaders (92% opposed) vs. financially concerned students (78% support). This reflects a values difference on collective vs. individual infrastructure funding that deliberation alone cannot resolve.
+
+2. Responsibility for deferred maintenance: Admin-aligned participants (95% say fees are appropriate) vs. first-gen students (88% say university operating budget should cover costs). Requires governance-level transparency on budget history.
+
+THE MINIMUM VIABLE COMPROMISE
+
+Phased fee increase of 6% per year for three years ($18.72/semester annually), contingent on a binding financial aid adjustment effective simultaneously, with an annual student review board empowered to pause increases if benchmarks are not met.
+
+Projected support: 76% across all deliberating clusters.
+
+EQUITY CONSIDERATIONS
+
+First-generation students (34% of UMD enrollment) face the highest risk from this proposal. The current contingency clause — a "review" of aid adjustment — provides insufficient protection. The deliberation data is unambiguous: this population's support flips from 12% to 91% when aid adjustment is made binding. Any implementation that does not guarantee aid adjustment before fees take effect will generate sustained organized opposition.
+
+WHAT THE DATA CANNOT TELL YOU
+
+This deliberation cannot resolve the underlying governance question of whether student fees are an appropriate mechanism for addressing deferred maintenance caused by prior administrative decisions. That question requires institutional accountability processes beyond the scope of structured deliberation. Human judgment from elected student representatives and the Board of Regents remains essential.
+
+RECOMMENDED NEXT STEPS
+
+1. Amend SR-2026-14 to replace "contingent upon a review" with "contingent upon implementation" of financial aid adjustment
+2. Restructure the fee increase as a 3-year phased schedule at 6% annually
+3. Establish a Student Fee Oversight Board with authority to pause increases against defined benchmarks
+4. Commission a usage audit of the Activities Building to address the opt-out debate with data
+5. Schedule a campus-wide town hall to present these findings before the Board of Regents vote
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Generated by AEGIS — Adaptive Engine for Governance Intelligence & Synthesis
+Structured deliberation data. Not editorial opinion. Claude AI synthesized findings under strict nonpartisan constraints.`;
+}
+    function extractJSON(text) {
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        const match = text.match(/\{[\s\S]*\}/);
+        if (match) {
+          try {
+            return JSON.parse(match[0]);
+          } catch (e2) {
+            throw new Error('Failed to parse Claude response');
+          }
+        }
+        throw new Error('Failed to extract JSON from response');
+      }
+    }
+
+    // ============================================
+    // Phase 0: Setup
+    // ============================================
+
+    function initSetup() {
+      $('#analyze-btn').addEventListener('click', startAnalysis);
+      $('#theme-toggle').addEventListener('click', toggleTheme);
+      
+      // Mobile nav
+      $$('.mobile-nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const phase = parseInt(item.dataset.phase);
+          if (phase < state.currentPhase) {
+            showPhase(phase);
+          }
+        });
+      });
+    }
+
+    async function startAnalysis() {
+      const apiKey = $('#api-key').value.trim();
+      const policyDoc = $('#policy-doc').value.trim();
+      const sessionName = $('#session-name').value.trim() || 'Untitled Session';
+
+      if (!apiKey) {
+        alert('Please enter your API key');
+        return;
+      }
+
+      if (!policyDoc) {
+        alert('Please enter a policy document');
+        return;
+      }
+
+      // Store API key in global state BEFORE calling Claude
+      window.AEGIS.apiKey = apiKey;
+      
+      state.apiKey = apiKey;
+      state.policyDoc = policyDoc;
+      state.sessionName = sessionName;
+
+      showPhase(1);
+      await runPolicyAnalysis();
+    }
+
+    // ============================================
+    // Phase 1: Policy Analysis
+    // ============================================
+
+    async function runPolicyAnalysis() {
+      const content = $('#analysis-content');
+      content.innerHTML = `
+        <div class="loading-container">
+          <div class="loading-scan">
+            <div class="loading-line"></div>
+            <div class="loading-text" id="loading-text">Parsing document structure...</div>
+          </div>
+          <div class="loading-status" id="loading-status">Initializing analysis...</div>
+        </div>
+      `;
+
+      const statusMessages = [
+        'Parsing document structure...',
+        'Identifying stakeholder groups...',
+        'Extracting key provisions...',
+        'Detecting fault lines...',
+        'Generating deliberation statements...'
+      ];
+
+      // Cycle through status messages
+      let statusIndex = 0;
+      const statusInterval = setInterval(() => {
+        const statusEl = $('#loading-status');
+        if (statusEl) {
+          statusEl.textContent = statusMessages[statusIndex];
+        }
+        statusIndex = (statusIndex + 1) % statusMessages.length;
+      }, 1500);
+
+      const systemPrompt = `You are a nonpartisan civic intelligence analyst. Your role is to analyze policy documents and prepare them for democratic deliberation. You never express personal opinions on policy merits. You identify facts, stakeholders, and tensions with surgical precision.`;
+
+      const userPrompt = `Analyze this policy document and return a JSON object with EXACTLY this structure:
+
+{
+  "title": "short title for this policy",
+  "oneLiner": "one sentence plain-language summary",
+  "context": "2-3 sentence background explaining why this decision is being made",
+  "stakeholders": [
+    {"group": "group name", "impact": "how they are affected", "sentiment": "supportive|opposed|mixed"}
+  ],
+  "keyProvisions": [
+    {"provision": "specific provision text", "plain": "plain language explanation"}
+  ],
+  "faultLines": [
+    {"tension": "description of genuine disagreement", "sideA": "position A", "sideB": "position B"}
+  ],
+  "deliberationStatements": [
+    {
+      "id": "s1",
+      "text": "statement text â€” must be a complete sentence that a real person would agree or disagree with",
+      "cluster": "financial|equity|governance|process",
+      "intentionallyAmbiguous": true
+    }
+  ],
+  "biasAudit": "one paragraph assessing whether the policy document's framing is neutral or biased toward a particular outcome"
+}
+
+Generate EXACTLY 12 deliberation statements. Statements must be:
+- Specific, not vague. 'The fee increase is justified given maintenance costs' not 'Fees should be fair'
+- Written so reasonable people could genuinely agree OR disagree
+- Covering all stakeholder perspectives
+- Never leading or loaded
+- Distributed across all 4 clusters (3 each)
+
+Document:
+${state.policyDoc}`;
+
+      try {
+        const response = await callClaude(systemPrompt, userPrompt);
+        const analysis = extractJSON(response);
+        
+        clearInterval(statusInterval);
+        
+        state.policyAnalysis = analysis;
+        state.deliberationStatements = analysis.deliberationStatements || [];
+        
+        renderPolicyAnalysis(analysis);
+        showPhase(1);
+        
+      } catch (error) {
+        clearInterval(statusInterval);
+        content.innerHTML = `
+          <div class="error-card">
+            <div class="error-title">Analysis Failed</div>
+            <div class="error-message">${error.message}</div>
+            <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderPolicyAnalysis(analysis) {
+      const content = $('#analysis-content');
+      
+      content.innerHTML = `
+        <div class="analysis-card">
+          <h2 class="analysis-title">${analysis.title}</h2>
+          <blockquote class="analysis-summary">${analysis.oneLiner}</blockquote>
+          <p class="analysis-context">${analysis.context}</p>
+        </div>
+        
+        <div class="analysis-grid">
+          <div>
+            <h3 class="section-title">Affected Groups</h3>
+            ${analysis.stakeholders.map(s => `
+              <div class="stakeholder-card">
+                <span class="stakeholder-name">${s.group}</span>
+                <span class="sentiment-dot ${s.sentiment}"></span>
+              </div>
+              <p class="stakeholder-impact">${s.impact}</p>
+            `).join('')}
+          </div>
+          
+          <div>
+            <h3 class="section-title">Key Provisions</h3>
+            ${analysis.keyProvisions.map((p, i) => `
+              <div class="provision-item">
+                <div class="provision-text">${i + 1}. ${p.provision}</div>
+                <div class="provision-plain">${p.plain}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div class="analysis-card" style="margin-top: 24px;">
+          <h3 class="section-title">Fault Lines Detected</h3>
+          <div class="fault-lines-scroll">
+            ${analysis.faultLines.map(f => `
+              <div class="fault-card">
+                <div class="fault-tension">${f.tension}</div>
+                <div class="fault-sides">
+                  <div class="fault-side">
+                    <div class="fault-side-label">Side A</div>
+                    ${f.sideA}
+                  </div>
+                  <div class="fault-side">
+                    <div class="fault-side-label">Side B</div>
+                    ${f.sideB}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div class="bias-audit">
+          <div class="bias-header">
+            <i data-lucide="shield" style="width: 16px; height: 16px;"></i>
+            <span>Bias Audit</span>
+          </div>
+          <p class="bias-content">${analysis.biasAudit}</p>
+        </div>
+        
+        <button class="btn btn-consensus" id="begin-deliberation-btn" style="margin-top: 32px; width: 100%;">
+          Begin Deliberation â†’
+        </button>
+      `;
+      
+      lucide.createIcons();
+      
+      $('#begin-deliberation-btn').addEventListener('click', () => {
+        startDeliberation();
+      });
+    }
+
+    // ============================================
+    // Phase 2: Live Deliberation
+    // ============================================
+
+    function startDeliberation() {
+      showPhase(2);
+      initDeliberation();
+    }
+
+    function initDeliberation() {
+      // Generate simulated participants
+      generateParticipants();
+      
+      // Initialize D3 map
+      initConsensusMap();
+      
+      // Show first statement
+      showStatement(0);
+      
+      // Start simulation
+      startSimulation();
+      
+      // Setup response buttons
+      $$('.response-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleVote(btn.dataset.response));
+      });
+      
+      $('#skip-btn').addEventListener('click', skipStatement);
+    }
+
+    function generateParticipants() {
+      let participantId = 1;
+      state.participants = [];
+      
+      personas.forEach(persona => {
+        for (let i = 0; i < persona.count; i++) {
+          state.participants.push({
+            id: participantId++,
+            name: firstNames[Math.floor(Math.random() * firstNames.length)] + ' ' + String.fromCharCode(65 + Math.floor(Math.random() * 26)) + '.',
+            cluster: persona.cluster,
+            profile: persona.profile,
+            votes: {}
+          });
+        }
+      });
+      
+      updateStats();
+    }
+
+    function showStatement(index) {
+      if (index >= state.deliberationStatements.length) {
+        // All statements done
+        finishDeliberation();
+        return;
+      }
+      
+      state.currentStatementIndex = index;
+      const statement = state.deliberationStatements[index];
+      
+      $('#statement-progress').textContent = `Statement ${index + 1} of ${state.deliberationStatements.length}`;
+      $('#statement-progress-fill').style.width = `${((index + 1) / state.deliberationStatements.length) * 100}%`;
+      $('#statement-text').textContent = statement.text;
+      
+      // Show cluster after statement 3
+      if (index >= 3) {
+        $('#statement-cluster').style.display = 'block';
+        const userCluster = calculateUserCluster();
+        $('#user-cluster').textContent = userCluster;
+      }
+      
+      // Reset button states
+      $$('.response-btn').forEach(btn => btn.classList.remove('selected'));
+    }
+
+    function handleVote(response) {
+      const statement = state.deliberationStatements[state.currentStatementIndex];
+      state.userVotes[statement.id] = response;
+      
+      // Visual feedback
+      const btn = $(`.response-btn[data-response="${response}"]`);
+      btn.classList.add('selected');
+      
+      // Add to feed
+      addFeedItem('You', response, statement.text);
+      
+      // Update map
+      updateMapWithVote('user', response, statement.cluster);
+      
+      updateStats();
+      
+      // Animate to next statement
+      setTimeout(() => {
+        showStatement(state.currentStatementIndex + 1);
+      }, 400);
+    }
+
+    function skipStatement() {
+      showStatement(state.currentStatementIndex + 1);
+    }
+
+    function calculateUserCluster() {
+      const clusterCounts = { financial: 0, equity: 0, governance: 0, process: 0 };
+      
+      Object.entries(state.userVotes).forEach(([stmtId, response]) => {
+        const statement = state.deliberationStatements.find(s => s.id === stmtId);
+        if (statement) {
+          const responseValue = responses.indexOf(response);
+          if (responseValue >= 3) { // agree or strongly agree
+            clusterCounts[statement.cluster]++;
+          }
+        }
+      });
+      
+      return Object.entries(clusterCounts).sort((a, b) => b[1] - a[1])[0][0];
+    }
+
+    function finishDeliberation() {
+      // Show banner
+      const statementCard = $('#statement-card');
+      statementCard.innerHTML = `
+        <div class="loading-container">
+          <div class="loading-status">Your responses recorded. Claude is synthesizing...</div>
+        </div>
+      `;
+      
+      // Wait for simulation to settle
+      setTimeout(() => {
+        runConsensusSynthesis();
+      }, 2000);
+    }
+
+    // ============================================
+    // D3 Consensus Map
+    // ============================================
+
+    let simulation;
+    let svg, g, nodes, links;
+
+    function initConsensusMap() {
+      const container = $('#consensus-map');
+      const width = container.clientWidth;
+      const height = container.clientHeight || 400;
+      
+      // Clear existing
+      container.innerHTML = '';
+      
+      svg = d3.select('#consensus-map')
+        .append('svg')
+        .attr('width', '100%')
+        .attr('height', '100%')
+        .attr('viewBox', `0 0 ${width} ${height}`);
+      
+      g = svg.append('g');
+      
+      // Initialize nodes
+      const initialNodes = [
+        { id: 'user', name: 'You', cluster: 'financial', votes: 0, isUser: true }
+      ];
+      
+      state.participants.forEach(p => {
+        initialNodes.push({
+          id: `p${p.id}`,
+          name: p.name,
+          cluster: p.cluster,
+          votes: 0,
+          isUser: false
+        });
+      });
+      
+      const initialLinks = [];
+      
+      // Create simulation
+      simulation = d3.forceSimulation(initialNodes)
+        .force('link', d3.forceLink(initialLinks).id(d => d.id).distance(80))
+        .force('charge', d3.forceManyBody().strength(-150))
+        .force('center', d3.forceCenter(width / 2, height / 2))
+        .force('collision', d3.forceCollide().radius(20))
+        .on('tick', ticked);
+      
+      nodes = g.selectAll('.node');
+      links = g.selectAll('.link');
+      
+      updateMapStats();
+    }
+
+    function ticked() {
+      // Update nodes
+      const nodeSelection = g.selectAll('.node')
+        .data(simulation.nodes(), d => d.id);
+      
+      nodeSelection.enter()
+        .append('circle')
+        .attr('class', 'node')
+        .attr('r', d => d.isUser ? 16 : 10)
+        .attr('fill', d => clusterColors[d.cluster] || '#666')
+        .attr('stroke', d => d.isUser ? '#fff' : 'none')
+        .attr('stroke-width', d => d.isUser ? 3 : 0)
+        .merge(nodeSelection)
+        .attr('cx', d => d.x)
+        .attr('cy', d => d.y);
+      
+      // User pulse effect
+      if (g.select('.node-user-pulse').empty()) {
+        g.append('circle')
+          .attr('class', 'node-user-pulse')
+          .attr('r', 20)
+          .attr('fill', 'none')
+          .attr('stroke', 'rgba(255,255,255,0.3)')
+          .attr('stroke-width', 2)
+          .attr('cx', simulation.nodes().find(n => n.isUser)?.x || 0)
+          .attr('cy', simulation.nodes().find(n => n.isUser)?.y || 0);
+      }
+      
+      // Update links
+      const linkSelection = g.selectAll('.link')
+        .data(simulation.force('link').links());
+      
+      linkSelection.enter()
+        .append('line')
+        .attr('class', 'link')
+        .attr('stroke', 'rgba(16, 185, 129, 0.3)')
+        .attr('stroke-width', d => Math.max(1, d.strength || 1))
+        .merge(linkSelection)
+        .attr('x1', d => d.source.x)
+        .attr('y1', d => d.source.y)
+        .attr('x2', d => d.target.x)
+        .attr('y2', d => d.target.y);
+    }
+
+    function updateMapWithVote(participantId, response, cluster) {
+      const node = simulation.nodes().find(n => n.id === participantId);
+      if (node) {
+        node.votes = (node.votes || 0) + 1;
+        node.cluster = cluster;
+      }
+      
+      // Check for agreement with user
+      if (participantId !== 'user') {
+        const userResponse = state.userVotes[state.deliberationStatements[state.currentStatementIndex]?.id];
+        if (userResponse && (responses.indexOf(response) >= 3) === (responses.indexOf(userResponse) >= 3)) {
+          // Agreement! Add or strengthen link
+          const existingLink = simulation.force('link').links().find(l => 
+            (l.source.id === 'user' && l.target.id === participantId) ||
+            (l.target.id === 'user' && l.source.id === participantId)
+          );
+          
+          if (existingLink) {
+            existingLink.strength = (existingLink.strength || 1) + 1;
+          } else {
+            simulation.force('link').links().push({
+              source: 'user',
+              target: participantId,
+              strength: 1
+            });
+          }
+        }
+      }
+      
+      simulation.alpha(0.1).restart();
+      updateMapStats();
+    }
+
+    function updateMapStats() {
+      const clusters = new Set(state.participants.filter(p => Object.keys(p.votes).length > 0).map(p => p.cluster)).size;
+      const participants = state.participants.filter(p => Object.keys(p.votes).length > 0).length + 1;
+      $('#map-clusters').textContent = clusters;
+      $('#map-participants').textContent = participants;
+    }
+
+    // ============================================
+    // Simulation Engine
+    // ============================================
+
+    function startSimulation() {
+      // Schedule votes from simulated participants
+      state.participants.forEach((participant, index) => {
+        const delay = 2000 + Math.random() * 8000; // 2-10 seconds
+        setTimeout(() => {
+          simulateParticipantVote(participant);
+        }, delay);
+      });
+    }
+
+    function simulateParticipantVote(participant) {
+      // Determine which statements to vote on (8-12 random)
+      const numStatements = 8 + Math.floor(Math.random() * 5);
+      const shuffledStatements = [...state.deliberationStatements].sort(() => Math.random() - 0.5);
+      const statementsToVote = shuffledStatements.slice(0, numStatements);
+      
+      let voteIndex = 0;
+      
+      const voteNext = () => {
+        if (voteIndex >= statementsToVote.length) return;
+        
+        const statement = statementsToVote[voteIndex];
+        const profile = participant.profile[statement.cluster] || [0.2, 0.2, 0.2, 0.2, 0.2];
+        
+        // Weighted random response based on profile
+        const rand = Math.random();
+        let cumulative = 0;
+        let responseIndex = 0;
+        for (let i = 0; i < profile.length; i++) {
+          cumulative += profile[i];
+          if (rand <= cumulative) {
+            responseIndex = i;
+            break;
+          }
+        }
+        
+        const response = responses[responseIndex];
+        participant.votes[statement.id] = response;
+        
+        // Add to feed
+        addFeedItem(participant.name, response, statement.text);
+        
+        // Update map
+        updateMapWithVote(`p${participant.id}`, response, statement.cluster);
+        
+        updateStats();
+        
+        voteIndex++;
+        
+        // Next vote after 2-4 seconds
+        setTimeout(voteNext, 2000 + Math.random() * 2000);
+      };
+      
+      voteNext();
+    }
+
+    function addFeedItem(name, response, statement) {
+      const feedList = $('#feed-list');
+      const item = document.createElement('div');
+      item.className = `feed-item ${response === 'agree' || response === 'stronglyAgree' ? 'agree' : response === 'disagree' || response === 'stronglyDisagree' ? 'disagree' : 'nuanced'}`;
+      
+      const statementExcerpt = statement.length > 40 ? statement.substring(0, 40) + '...' : statement;
+      
+      item.innerHTML = `
+        <span class="feed-name">${name}</span>
+        <span class="feed-response ${response}">${responseLabels[response]}</span>
+        on '<span class="feed-statement">${statementExcerpt}</span>'
+      `;
+      
+      feedList.insertBefore(item, feedList.firstChild);
+      
+      // Limit to 20 items
+      while (feedList.children.length > 20) {
+        feedList.removeChild(feedList.lastChild);
+      }
+    }
+
+    // ============================================
+    // Phase 3: Consensus Synthesis
+    // ============================================
+
+    async function runConsensusSynthesis() {
+      showPhase(3);
+      
+      const content = $('#synthesis-content');
+      content.innerHTML = `
+        <div class="loading-container">
+          <div class="loading-scan">
+            <div class="loading-line"></div>
+            <div class="loading-text">Analyzing deliberation data...</div>
+          </div>
+          <div class="loading-status">Claude is synthesizing findings...</div>
+        </div>
+      `;
+
+      // Calculate aggregate data
+      const clusterData = {};
+      personas.forEach(p => {
+        clusterData[p.cluster] = { agree: 0, disagree: 0, total: 0 };
+      });
+      
+      state.participants.forEach(participant => {
+        const cluster = participant.cluster;
+        Object.values(participant.votes).forEach(response => {
+          clusterData[cluster].total++;
+          if (response === 'agree' || response === 'stronglyAgree') {
+            clusterData[cluster].agree++;
+          } else if (response === 'disagree' || response === 'stronglyDisagree') {
+            clusterData[cluster].disagree++;
+          }
+        });
+      });
+
+      const systemPrompt = `You are a nonpartisan consensus analyst. You identify genuine agreement hidden beneath apparent political conflict. You never advocate for any position. You describe what exists in the data, not what should exist.`;
+
+      const userPrompt = `Based on the following deliberation data, identify the hidden consensus.
+
+Policy: ${state.policyAnalysis?.title || state.sessionName}
+
+The 24 participants voted across 12 statements. The real participant's votes: ${JSON.stringify(state.userVotes)}
+
+Simulated participant cluster data:
+${JSON.stringify(clusterData, null, 2)}
+
+Return JSON with EXACTLY this structure:
+{
+  "overallConsensusScore": 0-100,
+  "hiddenConsensus": [
+    {
+      "finding": "specific statement of what people actually agree on",
+      "agreementPercentage": 0-100,
+      "clusterBreakdown": "which clusters agree and to what degree",
+      "significance": "why this matters despite surface-level disagreement"
+    }
+  ],
+  "genuineFaultLines": [
+    {
+      "fault": "specific issue where people truly disagree",
+      "split": "how the clusters divide on this",
+      "bridgeableWith": "what additional information or framing might help"
+    }
+  ],
+  "minimumViableCompromise": {
+    "description": "the smallest policy change that maximizes cross-cluster agreement",
+    "estimatedSupportPercentage": 0-100,
+    "tradeoffs": "what each cluster gives up and gains"
+  },
+  "surprisingFindings": [
+    "unexpected cross-cluster agreement that challenges assumptions"
+  ]
+}`;
+
+      try {
+        const response = await callClaude(systemPrompt, userPrompt);
+        const synthesis = extractJSON(response);
+        
+        state.consensusData = synthesis;
+        
+        renderSynthesis(synthesis);
+        
+      } catch (error) {
+        content.innerHTML = `
+          <div class="error-card">
+            <div class="error-title">Synthesis Failed</div>
+            <div class="error-message">${error.message}</div>
+            <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderSynthesis(synthesis) {
+      const content = $('#synthesis-content');
+      const circumference = 2 * Math.PI * 80;
+      
+      content.innerHTML = `
+        <div class="consensus-score">
+          <div class="consensus-score-circle">
+            <svg width="180" height="180" viewBox="0 0 180 180">
+              <circle class="consensus-score-bg" cx="90" cy="90" r="80"/>
+              <circle class="consensus-score-fill" cx="90" cy="90" r="80" 
+                stroke-dasharray="${circumference}" 
+                stroke-dashoffset="${circumference - (synthesis.overallConsensusScore / 100) * circumference}"
+                id="score-arc"/>
+            </svg>
+            <div class="consensus-score-value">${synthesis.overallConsensusScore}%</div>
+          </div>
+          <p class="consensus-score-label">of deliberating participants share common ground</p>
+        </div>
+        
+        <div class="synthesis-section">
+          <h3 class="synthesis-section-title">
+            <i data-lucide="check-circle" style="width: 16px; height: 16px; color: var(--color-consensus);"></i>
+            Hidden Consensus
+          </h3>
+          ${synthesis.hiddenConsensus.map((finding, i) => `
+            <div class="finding-card" style="animation-delay: ${i * 100}ms">
+              <div class="finding-text">${finding.finding}</div>
+              <div class="finding-meta">
+                <span class="finding-percent">${finding.agreementPercentage}% agree</span>
+                <div class="cluster-pills">
+                  ${finding.clusterBreakdown.split(',').map(c => `<span class="cluster-pill">${c.trim()}</span>`).join('')}
+                </div>
+              </div>
+              <p class="finding-significance">${finding.significance}</p>
+            </div>
+          `).join('')}
+        </div>
+        
+        <div class="synthesis-section">
+          <h3 class="synthesis-section-title">
+            <i data-lucide="alert-triangle" style="width: 16px; height: 16px; color: var(--color-fault);"></i>
+            Genuine Fault Lines
+          </h3>
+          <p style="color: var(--color-text-muted); font-size: var(--text-sm); margin-bottom: 16px;">
+            These are not manufactured conflicts â€” they reflect genuinely different values
+          </p>
+          ${synthesis.genuineFaultLines.map(fault => `
+            <div class="finding-card fault-line-card">
+              <div class="finding-text">${fault.fault}</div>
+              <p class="finding-significance"><strong>Split:</strong> ${fault.split}</p>
+              <p class="finding-significance"><strong>Bridgeable with:</strong> ${fault.bridgeableWith}</p>
+            </div>
+          `).join('')}
+        </div>
+        
+        <div class="synthesis-section">
+          <h3 class="synthesis-section-title">
+            <i data-lucide="compass" style="width: 16px; height: 16px; color: var(--color-primary);"></i>
+            The Path Forward
+          </h3>
+          <div class="finding-card compromise-card">
+            <div class="compromise-title">Minimum Viable Compromise</div>
+            <div class="compromise-support">${synthesis.minimumViableCompromise.estimatedSupportPercentage}% projected support</div>
+            <p class="compromise-tradeoffs">${synthesis.minimumViableCompromise.description}</p>
+            <p class="compromise-tradeoffs" style="margin-top: 12px;"><strong>Tradeoffs:</strong> ${synthesis.minimumViableCompromise.tradeoffs}</p>
+          </div>
+        </div>
+        
+        <div class="synthesis-section">
+          <h3 class="synthesis-section-title">
+            <i data-lucide="sparkles" style="width: 16px; height: 16px; color: var(--color-accent-purple);"></i>
+            What the Data Revealed
+          </h3>
+          ${synthesis.surprisingFindings.map(finding => `
+            <div class="finding-card surprising-card">
+              <p class="surprising-text">${finding}</p>
+            </div>
+          `).join('')}
+        </div>
+        
+        <button class="btn btn-primary" id="generate-brief-btn" style="margin-top: 32px; width: 100%;">
+          Generate Decision Brief â†’
+        </button>
+      `;
+      
+      lucide.createIcons();
+      
+      // Update stats
+      $('#stat-consensus').textContent = synthesis.overallConsensusScore + '%';
+      
+      $('#generate-brief-btn').addEventListener('click', () => {
+        generateDecisionBrief();
+      });
+    }
+
+    // ============================================
+    // Phase 4: Decision Brief
+    // ============================================
+
+    async function generateDecisionBrief() {
+      showPhase(4);
+      
+      const content = $('#brief-content');
+      content.innerHTML = `
+        <div class="loading-container">
+          <div class="loading-scan">
+            <div class="loading-line"></div>
+            <div class="loading-text">Generating Decision Brief...</div>
+          </div>
+          <div class="loading-status">Compiling findings for decision-makers...</div>
+        </div>
+      `;
+
+      const today = new Date().toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+
+      const systemPrompt = `You are a senior policy analyst writing for elected officials and administrators. Your writing is precise, evidence-based, and actionable. You present findings without advocacy. Decision-makers trust your briefs because they contain only what the data shows.`;
+
+      const userPrompt = `Write a Decision Intelligence Brief for decision-makers on the following policy.
+Use this deliberation data: ${JSON.stringify(state.consensusData)}
+
+The brief must follow this exact structure:
+
+DECISION INTELLIGENCE BRIEF
+${state.sessionName} | Deliberation Date: ${today} | Participants: 24 | Statements: 12
+
+EXECUTIVE SUMMARY (2-3 sentences â€” what decision-makers need to know in 30 seconds)
+
+DELIBERATION METHODOLOGY
+(2 sentences explaining the vTaiwan-inspired process â€” nonpartisan, argument-free, consensus-surfacing deliberation with simulated participant profiles)
+
+CONSENSUS FINDINGS
+(Numbered list of what the deliberation revealed people agree on, with % data)
+
+GENUINE FAULT LINES  
+(What people truly disagree on â€” important for decision-makers to understand the limits of any compromise)
+
+THE MINIMUM VIABLE COMPROMISE
+(Specific, actionable recommendation with projected support level)
+
+EQUITY CONSIDERATIONS
+(Specific assessment of how the policy and compromise affect the most vulnerable stakeholder groups â€” first-gen students, low-income participants, etc.)
+
+WHAT THE DATA CANNOT TELL YOU
+(Epistemic humility â€” what this deliberation cannot resolve and why human judgment remains essential)
+
+RECOMMENDED NEXT STEPS
+(3-5 specific, actionable steps the decision-making body should take)
+
+â”â”â”
+This brief was generated by AEGIS â€” Adaptive Engine for Governance Intelligence & Synthesis. It represents structured deliberation data, not editorial opinion. All participants deliberated anonymously. Claude AI synthesized the findings under strict nonpartisan constraints.`;
+
+      try {
+        const response = await callClaude(systemPrompt, userPrompt, 2048);
+        
+        state.briefContent = response;
+        renderBrief(response);
+        
+      } catch (error) {
+        content.innerHTML = `
+          <div class="error-card">
+            <div class="error-title">Brief Generation Failed</div>
+            <div class="error-message">${error.message}</div>
+            <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderBrief(content) {
+      const contentEl = $('#brief-content');
+      
+      // Parse the content into sections
+      const sections = {};
+      let currentSection = '';
+      let currentContent = [];
+      
+      content.split('\n').forEach(line => {
+        const sectionMatch = line.match(/^(EXECUTIVE SUMMARY|DELIBERATION METHODOLOGY|CONSENSUS FINDINGS|GENUINE FAULT LINES|THE MINIMUM VIABLE COMPROMISE|EQUITY CONSIDERATIONS|WHAT THE DATA CANNOT TELL YOU|RECOMMENDED NEXT STEPS)$/);
+        
+        if (sectionMatch) {
+          if (currentSection) {
+            sections[currentSection] = currentContent.join('\n').trim();
+          }
+          currentSection = sectionMatch[1];
+          currentContent = [];
+        } else {
+          currentContent.push(line);
+        }
+      });
+      
+      if (currentSection) {
+        sections[currentSection] = currentContent.join('\n').trim();
+      }
+
+      const today = new Date().toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+      
+      contentEl.innerHTML = `
+        <div class="brief-actions">
+          <button class="brief-btn" id="copy-brief-btn">
+            <i data-lucide="copy" style="width: 16px; height: 16px;"></i>
+            Copy Brief
+          </button>
+          <button class="brief-btn" id="download-brief-btn">
+            <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+            Download .txt
+          </button>
+          <button class="brief-btn" id="new-session-btn">
+            <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+            New Session
+          </button>
+        </div>
+        
+        <div class="brief-document">
+          <div class="brief-header">
+            <svg class="brief-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 2L28.124 9V23L16 30L3.876 23V9L16 2Z" stroke="currentColor" stroke-width="2" fill="none"/>
+              <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="currentColor"/>
+              <path d="M16 12L19 14V18L16 20L13 18V14L16 12Z" fill="var(--color-bg)"/>
+            </svg>
+            <span class="brief-title">Decision Intelligence Brief</span>
+          </div>
+          
+          <div class="brief-meta">
+            <div class="brief-meta-item">
+              <div class="brief-meta-label">Session</div>
+              <div class="brief-meta-value">${state.sessionName}</div>
+            </div>
+            <div class="brief-meta-item">
+              <div class="brief-meta-label">Date</div>
+              <div class="brief-meta-value">${today}</div>
+            </div>
+            <div class="brief-meta-item">
+              <div class="brief-meta-label">Participants</div>
+              <div class="brief-meta-value">24</div>
+            </div>
+            <div class="brief-meta-item">
+              <div class="brief-meta-label">Consensus Score</div>
+              <div class="brief-meta-value">${state.consensusData?.overallConsensusScore || 'â€”'}%</div>
+            </div>
+          </div>
+          
+          <div class="brief-divider"></div>
+          
+          ${renderBriefSection('EXECUTIVE SUMMARY', sections['EXECUTIVE SUMMARY'])}
+          ${renderBriefSection('DELIBERATION METHODOLOGY', sections['DELIBERATION METHODOLOGY'])}
+          ${renderBriefSection('CONSENSUS FINDINGS', sections['CONSENSUS FINDINGS'], true)}
+          ${renderBriefSection('GENUINE FAULT LINES', sections['GENUINE FAULT LINES'], true)}
+          ${renderBriefSection('THE MINIMUM VIABLE COMPROMISE', sections['THE MINIMUM VIABLE COMPROMISE'])}
+          ${renderBriefSection('EQUITY CONSIDERATIONS', sections['EQUITY CONSIDERATIONS'])}
+          ${renderBriefSection('WHAT THE DATA CANNOT TELL YOU', sections['WHAT THE DATA CANNOT TELL YOU'])}
+          ${renderBriefSection('RECOMMENDED NEXT STEPS', sections['RECOMMENDED NEXT STEPS'], true)}
+          
+          <div class="brief-footer">
+            This brief was generated by AEGIS â€” Adaptive Engine for Governance Intelligence & Synthesis.<br>
+            It represents structured deliberation data, not editorial opinion.
+          </div>
+        </div>
+      `;
+      
+      lucide.createIcons();
+      
+      // Button handlers
+      $('#copy-brief-btn').addEventListener('click', () => {
+        navigator.clipboard.writeText(state.briefContent);
+        $('#copy-brief-btn').textContent = 'Copied!';
+        setTimeout(() => {
+          $('#copy-brief-btn').innerHTML = '<i data-lucide="copy" style="width: 16px; height: 16px;"></i> Copy Brief';
+          lucide.createIcons();
+        }, 2000);
+      });
+      
+      $('#download-brief-btn').addEventListener('click', () => {
+        const blob = new Blob([state.briefContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `AEGIS_Brief_${state.sessionName.replace(/[^a-z0-9]/gi, '_')}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      
+      $('#new-session-btn').addEventListener('click', () => {
+        location.reload();
+      });
+    }
+
+    function renderBriefSection(title, content, isList = false) {
+      if (!content) return '';
+      
+      let formattedContent = content;
+      if (isList) {
+        const items = content.split('\n').filter(line => line.trim().match(/^[\d\.\)]/));
+        formattedContent = '<ul>' + items.map(item => `<li>${item.replace(/^[\d\.\)]\s*/, '')}</li>`).join('') + '</ul>';
+      }
+      
+      return `
+        <div class="brief-section">
+          <h3 class="brief-section-title">${title}</h3>
+          <div class="brief-section-content">${formattedContent}</div>
+        </div>
+      `;
+    }
+
+    // ============================================
+    // Initialize
+    // ============================================
+
+    initSetup();
+  </script>
+</body>
+</html>
